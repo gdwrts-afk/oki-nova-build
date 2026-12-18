@@ -119,7 +119,7 @@ jobs:
           sudo apt purge man-db &&
           sudo rm -rf /var/lib/man-db/auto-update &&
           sudo apt update &&
-          sudo apt-get install -y --no-install-recommends binutils python-is-python3 libssl-dev libelf-dev &
+          sudo apt-get install -y --no-install-recommends binutils python-is-python3 libssl-dev libelf-dev ccache &
           #旧版完整指令：（由于经过验证大部分指令已内置于GitHub Action环境中，故进行精简）
           #sudo apt-get install -y --no-install-recommends curl bison flex make binutils git perl gcc python3 python-is-python3 bc libssl-dev libelf-dev zip unzip ccache
           
@@ -148,6 +148,12 @@ jobs:
           
           wait
           echo "所有源码及llvm-Clang18工具链初始化完成！"
+          # ccache 兜底：万一上面的自编译 ccache 下载/安装失败，用 apt 版本
+          if ! command -v ccache >/dev/null 2>&1; then
+            echo "ccache not found, installing via apt..."
+            sudo apt-get install -y --no-install-recommends ccache
+          fi
+          ccache --version | head -n 1
           echo "正在去除 ABI 保护 & 去除 dirty 后缀..."
           rm common/android/abi_gki_protected_exports_* || true
           for f in common/scripts/setlocalversion; do
