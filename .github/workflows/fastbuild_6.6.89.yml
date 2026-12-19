@@ -330,6 +330,10 @@ jobs:
             patch -p1 -F 3 < 10_enable_susfs_for_ksu.patch || true
           fi
           
+      - name: 放行旧 targetSdk 应用域的 selinux_hide 上下文校验
+        if: inputs.susfs_enable
+        run: python3 scripts/allow_legacy_domain_context.py
+
       - name: 应用lz4 1.10.0 & zstd 1.5.7补丁
         if: inputs.lz4_enable
         run: |
