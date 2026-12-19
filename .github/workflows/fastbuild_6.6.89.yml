@@ -675,12 +675,12 @@ jobs:
       - name: 应用KPM并修补内核
         if: inputs.kpm_enable
         run: |
-          echo "正在应用KP-N并修补内核..."
+          echo "正在应用 SukiSU KernelPatch (KPM) 并修补内核..."
           cd kernel_workspace/common/out/arch/arm64/boot
-          wget https://github.com/KernelSU-Next/KPatch-Next/releases/latest/download/kptools-linux
-          wget https://github.com/KernelSU-Next/KPatch-Next/releases/latest/download/kpimg-linux
+          wget -O kptools-linux https://github.com/SukiSU-Nova/SukiSU_KernelPatch_patch/releases/download/0.14.0/kptools-linux
+          wget -O kpimg https://github.com/SukiSU-Nova/SukiSU_KernelPatch_patch/releases/download/0.14.0/kpimg
           chmod +x ./kptools-linux
-          ./kptools-linux -p -i ./Image -k ./kpimg-linux -o ./oImage
+          ./kptools-linux -p -s 123 -i ./Image -k ./kpimg -o ./oImage
           rm -f Image
           mv oImage Image
           
@@ -709,9 +709,6 @@ jobs:
           fi
           if [[ "${{ github.event.inputs.lz4kd_enable }}" == "true" ]]; then
             wget https://raw.githubusercontent.com/cctv18/oppo_oplus_realme_sm8750/main/zram.zip
-          fi
-          if [[ ${{ github.event.inputs.kpm_enable }} == 'true' ]]; then
-            wget https://github.com/cctv18/KPatch-Next/releases/latest/download/kpn.zip
           fi
           if [[ -n "${{ github.event.inputs.kernel_suffix }}" ]]; then
             AK3_NAME=AnyKernel3_${KSU_TYPENAME}_${{ env.KSUVER }}_${{ env.KERNEL_VERSION }}_${{ github.event.inputs.kernel_suffix }}.zip
